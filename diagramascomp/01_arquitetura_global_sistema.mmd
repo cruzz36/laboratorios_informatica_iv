@@ -1,0 +1,37 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de componentes para a arquitetura global do sistema "O Caderno do Quim".
+%% Deves seguir as restricoes seguintes:
+%% - O sistema deve respeitar a arquitetura de 3 camadas ja definida.
+%% - A camada de apresentacao e uma aplicacao Vue.js executada no browser.
+%% - O backend e uma API Flask executada com Gunicorn num Raspberry Pi.
+%% - O acesso externo deve passar por Cloudflare Tunnel.
+%% - A persistencia deve ser efetuada em PostgreSQL.
+%% - Deves explicitar tambem o mecanismo de backup com cron, pg_dump, rclone e armazenamento cloud.
+flowchart LR
+    User["Utilizador"]
+
+    subgraph Apresentacao["Camada de Apresentacao"]
+        WebApp["<<component>><br/>Aplicacao Web Vue.js"]
+    end
+
+    Tunnel["<<component>><br/>Cloudflare Tunnel"]
+
+    subgraph Backend["Raspberry Pi"]
+        Gunicorn["<<component>><br/>Gunicorn"]
+        FlaskAPI["<<component>><br/>API Flask REST"]
+        Cron["<<component>><br/>Cron Backup"]
+        Rclone["<<component>><br/>Rclone"]
+    end
+
+    DB[("<<database>><br/>PostgreSQL")]
+    Cloud["<<external>><br/>Google Drive / Dropbox"]
+
+    User --> WebApp
+    WebApp -->|HTTPS| Tunnel
+    Tunnel -->|HTTPS| Gunicorn
+    Gunicorn --> FlaskAPI
+    FlaskAPI --> DB
+
+    Cron -->|pg_dump| DB
+    Cron --> Rclone
+    Rclone --> Cloud

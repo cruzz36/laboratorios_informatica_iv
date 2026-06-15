@@ -1,0 +1,36 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Disponibilizar Viatura para Boleia".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Proprietario.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Viatura, Boleia e PostgreSQL.
+%% - Deves mostrar a validacao da viatura e a criacao da Boleia.
+%% - Inclui um ramo alternativo para viatura inexistente ou sem permissao.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar jogo e viatura]
+        A2[Definir lugares disponiveis]
+        A3[Confirmar oferta de boleia]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia dados da oferta]
+        B2[API Flask encaminha para SSLogisticaFacade]
+        B3[Informar viatura invalida ou sem permissao]
+        B4[Apresentar boleia disponivel]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar LogisticaDAO]
+        C2[Obter viatura]
+        C3{Viatura existe<br/>e pertence ao proprietario?}
+        C4[Criar entidade Boleia]
+        C5[Persistir viatura e boleia]
+        C6[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> B4 --> End

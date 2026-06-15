@@ -1,0 +1,38 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Responder a Convocatoria".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo, Convocatoria, Resposta e PostgreSQL.
+%% - Deves mostrar o registo da resposta no mapa de respostas da Convocatoria.
+%% - Inclui um ramo alternativo para jogo sem convocatoria ativa.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder as convocatorias]
+        A2[Selecionar jogo]
+        A3[Indicar resposta Vou ou Nao Vou]
+        A4[Confirmar resposta]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia resposta]
+        B2[API Flask encaminha para SSOperacoesFacade]
+        B3[Informar ausencia de convocatoria ativa]
+        B4[Apresentar confirmacao]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter jogo e convocatoria]
+        C3{Existe convocatoria ativa?}
+        C4[Criar ou atualizar Resposta]
+        C5[Registar resposta no mapa da Convocatoria]
+        C6[Persistir jogo atualizado]
+        C7[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> A4 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> C7 --> B4 --> End

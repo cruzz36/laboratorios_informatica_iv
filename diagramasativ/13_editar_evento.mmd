@@ -1,0 +1,42 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Editar Evento".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal pode ser Treinador ou Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO e PostgreSQL.
+%% - O diagrama deve mostrar a validacao dos novos dados e a notificacao dos interessados.
+%% - Inclui ramos alternativos para dados invalidos e conflito de agenda.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar evento no calendario]
+        A2[Alterar data, hora ou local]
+        A3[Confirmar alteracoes]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia dados atualizados]
+        B2[API Flask encaminha para SSEventosFacade]
+        B3[Sinalizar dados invalidos]
+        B4[Informar conflito de agenda]
+        B5[Notificar interessados]
+        B6[Apresentar evento atualizado]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter evento]
+        C3{Novos dados validos?}
+        C4[Verificar conflito de horario e local]
+        C5{Existe conflito?}
+        C6[Atualizar evento]
+        C7[Persistir alteracao]
+        C8[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> A2
+    C3 -- Sim --> C4 --> C5
+    C5 -- Sim --> B4 --> A2
+    C5 -- Nao --> C6 --> C7 --> C8 --> B5 --> B6 --> End

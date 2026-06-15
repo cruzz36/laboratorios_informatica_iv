@@ -1,0 +1,5 @@
+modelos/*.bak*
+modelos/*.lck*
+database/database/*
+!database/database/.gitkeep
+.env

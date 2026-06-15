@@ -1,0 +1,47 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Registar Novo Jogador".
+%% Restricoes:
+%% - O ator principal e o Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSGestaoFacade, UtilizadorDAO e PostgreSQL.
+%% - Deves considerar a criacao de uma entidade Jogador com os dados base e contacto de emergencia.
+%% - Inclui ramos alternativos para dados obrigatorios em falta e duplicacao de registo.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Presidente
+    participant UI as "App Vue.js<br/>Gestao de Jogadores"
+    participant API as "API Flask<br/>/gestao/jogadores"
+    participant Facade as "SSGestaoFacade"
+    participant DAO as "UtilizadorDAO"
+    participant Jogador as "Entidade Jogador"
+    participant DB as "PostgreSQL"
+
+    Presidente->>UI: Preenche nome, data de nasc., posicao, contacto e emergencia
+    UI->>API: POST /gestao/jogadores
+    API->>Facade: registarJogador(dados)
+
+    alt dados obrigatorios em falta
+        Facade-->>API: validacao falhou
+        API-->>UI: 400 Bad Request
+        UI-->>Presidente: destaca os campos em falta
+    else dados validos
+        Facade->>DAO: verificar duplicados relevantes
+        DAO->>DB: SELECT jogador por contacto
+        DB-->>DAO: resultado da pesquisa
+
+        alt jogador ja existe
+            DAO-->>Facade: duplicado encontrado
+            Facade-->>API: operacao recusada
+            API-->>UI: 409 Conflict
+            UI-->>Presidente: informa duplicacao
+        else novo jogador
+            Facade->>Jogador: criar entidade Jogador
+            Facade->>DAO: guardar novo jogador
+            DAO->>DB: INSERT Utilizador + INSERT Jogador
+            DB-->>DAO: confirmacao de persistencia
+            DAO-->>Facade: jogador persistido
+            Facade-->>API: registo concluido
+            API-->>UI: 201 Created
+            UI-->>Presidente: confirma o registo
+        end
+    end

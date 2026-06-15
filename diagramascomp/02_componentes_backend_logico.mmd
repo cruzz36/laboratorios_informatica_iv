@@ -1,0 +1,55 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de componentes para a organizacao logica do backend do sistema.
+%% Deves seguir as restricoes seguintes:
+%% - O backend deve expor uma API Flask.
+%% - A API deve depender dos interfaces dos quatro subsistemas: gestao, eventos, operacoes e logistica.
+%% - Cada subsistema deve ser representado pela respetiva Facade.
+%% - Deves explicitar os DAO utilizados por cada subsistema.
+%% - O EventoDAO deve ser partilhado entre SSEventosFacade e SSOperacoesFacade.
+%% - A persistencia final deve apontar para PostgreSQL.
+flowchart TB
+    API["<<component>><br/>API Flask REST"]
+
+    subgraph Interfaces["Interfaces dos Subsistemas"]
+        ISSGestao["<<interface>><br/>ISSGestao"]
+        ISSEventos["<<interface>><br/>ISSEventos"]
+        ISSOperacoes["<<interface>><br/>ISSOperacoes"]
+        ISSLogistica["<<interface>><br/>ISSLogistica"]
+    end
+
+    subgraph LN["Camada de Logica de Negocio"]
+        SSGestao["<<component>><br/>SSGestaoFacade"]
+        SSEventos["<<component>><br/>SSEventosFacade"]
+        SSOperacoes["<<component>><br/>SSOperacoesFacade"]
+        SSLogistica["<<component>><br/>SSLogisticaFacade"]
+    end
+
+    subgraph Persistencia["Camada de Dados"]
+        UtilizadorDAO["<<component>><br/>UtilizadorDAO"]
+        EventoDAO["<<component>><br/>EventoDAO"]
+        ComunicadosDAO["<<component>><br/>ComunicadosDAO"]
+        LogisticaDAO["<<component>><br/>LogisticaDAO"]
+    end
+
+    DB[("<<database>><br/>PostgreSQL")]
+
+    API --> ISSGestao
+    API --> ISSEventos
+    API --> ISSOperacoes
+    API --> ISSLogistica
+
+    ISSGestao --> SSGestao
+    ISSEventos --> SSEventos
+    ISSOperacoes --> SSOperacoes
+    ISSLogistica --> SSLogistica
+
+    SSGestao --> UtilizadorDAO
+    SSEventos --> EventoDAO
+    SSEventos --> ComunicadosDAO
+    SSOperacoes --> EventoDAO
+    SSLogistica --> LogisticaDAO
+
+    UtilizadorDAO --> DB
+    EventoDAO --> DB
+    ComunicadosDAO --> DB
+    LogisticaDAO --> DB

@@ -1,0 +1,45 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Responder a Convocatoria".
+%% Restricoes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo, Convocatoria, Resposta e PostgreSQL.
+%% - Deves mostrar o registo da resposta no mapa de respostas da Convocatoria.
+%% - Inclui um ramo alternativo para jogo sem convocatoria ativa.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Jogador
+    participant UI as "App Vue.js<br/>Detalhe da Convocatoria"
+    participant API as "API Flask<br/>/operacoes/convocatorias/{jogoId}/resposta"
+    participant Facade as "SSOperacoesFacade"
+    participant DAO as "EventoDAO"
+    participant Jogo as "Jogo"
+    participant Convocatoria as "Convocatoria"
+    participant Resposta as "Resposta"
+    participant DB as "PostgreSQL"
+
+    Jogador->>UI: Escolhe "Vou" ou "Nao Vou"
+    UI->>API: POST resposta da convocatoria
+    API->>Facade: responderConvocatoria(jogoId, jogador, status)
+    Facade->>DAO: obter jogo por id
+    DAO->>DB: SELECT Evento/Jogo
+    DB-->>DAO: jogo
+    DAO-->>Facade: Jogo
+
+    alt jogo sem convocatoria ativa
+        Facade-->>API: resposta impossivel
+        API-->>UI: 404/409 erro
+        UI-->>Jogador: informa indisponibilidade
+    else convocatoria ativa
+        Facade->>Jogo: getConvocatoria()
+        Jogo-->>Facade: Convocatoria
+        Facade->>Resposta: criar ou atualizar resposta
+        Facade->>Convocatoria: registarResposta(jogador, status)
+        Facade->>DAO: atualizar jogo
+        DAO->>DB: UPDATE Convocatoria/Resposta
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: jogo atualizado
+        Facade-->>API: resposta registada
+        API-->>UI: 200 OK
+        UI-->>Jogador: confirma a resposta
+    end

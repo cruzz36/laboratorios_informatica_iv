@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Camada de Dados (Persistência)
+  db:
+    image: postgres:14-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Camada de Lógica (Logic Layer - Flask)
+  backend:
+    build: 
+      context: .
+      dockerfile: backend.Dockerfile
+    volumes:
+      - .:/app
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      - db
+
+  # Camada de Apresentação (Vue.js - Dev Mode)
+  frontend:
+    image: node:16-alpine
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    ports:
+      - "8080:8080"
+    command: npm run serve

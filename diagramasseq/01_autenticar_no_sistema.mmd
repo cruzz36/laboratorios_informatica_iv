@@ -1,0 +1,36 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Autenticar no Sistema".
+%% Restricoes:
+%% - Segue a arquitetura de 3 camadas ja definida para "O Caderno do Quim".
+%% - O front-end e uma aplicacao Vue.js e o backend e uma API Flask.
+%% - A API deve comunicar com a SSGestaoFacade, que por sua vez utiliza o UtilizadorDAO.
+%% - Deves representar o ator, a interface, a API, a fachada, o DAO e a base de dados PostgreSQL.
+%% - Inclui um ramo alternativo para credenciais invalidas ou conta inativa.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Utilizador
+    participant UI as "App Vue.js<br/>LoginView"
+    participant API as "API Flask<br/>/auth/login"
+    participant Facade as "SSGestaoFacade"
+    participant DAO as "UtilizadorDAO"
+    participant DB as "PostgreSQL"
+
+    Utilizador->>UI: Introduz contacto e palavra-passe
+    UI->>API: POST /auth/login
+    API->>Facade: autenticar(contacto, password)
+    Facade->>DAO: consultar utilizador pelo contacto
+    DAO->>DB: SELECT utilizador por contacto
+    DB-->>DAO: registo do utilizador
+    DAO-->>Facade: Utilizador
+    Facade->>Facade: validarPassword(password)
+
+    alt credenciais validas e conta ativa
+        Facade-->>API: autenticacao confirmada
+        API-->>UI: 200 OK
+        UI-->>Utilizador: apresenta o ecrã principal do perfil
+    else credenciais invalidas ou conta inativa
+        Facade-->>API: falha de autenticacao
+        API-->>UI: 401/403 erro de autenticacao
+        UI-->>Utilizador: apresenta mensagem de erro
+    end

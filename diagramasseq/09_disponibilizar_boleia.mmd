@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Disponibilizar Viatura para Boleia".
+%% Restricoes:
+%% - O ator principal e o Proprietario.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Viatura, Boleia e PostgreSQL.
+%% - Deves mostrar a validacao da viatura e a criacao da Boleia.
+%% - Inclui um ramo alternativo para viatura inexistente ou sem permissao.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Proprietario
+    participant UI as "App Vue.js<br/>Logistica"
+    participant API as "API Flask<br/>/logistica/boleias"
+    participant Facade as "SSLogisticaFacade"
+    participant DAO as "LogisticaDAO"
+    participant Viatura as "Viatura"
+    participant Boleia as "Boleia"
+    participant DB as "PostgreSQL"
+
+    Proprietario->>UI: Seleciona jogo, viatura e numero de lugares
+    UI->>API: POST /logistica/boleias
+    API->>Facade: disponibilizarBoleia(dados)
+    Facade->>DAO: obter viatura por id
+    DAO->>DB: SELECT Viatura
+    DB-->>DAO: viatura
+    DAO-->>Facade: Viatura
+
+    alt viatura inexistente ou nao pertence ao proprietario
+        Facade-->>API: oferta recusada
+        API-->>UI: 404/403 erro
+        UI-->>Proprietario: informa impossibilidade
+    else viatura valida
+        Facade->>Boleia: criar boleia com lugares vagos
+        Facade->>DAO: guardar boleia
+        DAO->>DB: INSERT Boleia
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: boleia persistida
+        Facade-->>API: oferta publicada
+        API-->>UI: 201 Created
+        UI-->>Proprietario: confirma a publicacao
+    end

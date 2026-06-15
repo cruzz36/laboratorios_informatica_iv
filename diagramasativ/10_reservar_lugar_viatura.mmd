@@ -1,0 +1,45 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Reservar Lugar em Viatura".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Boleia e PostgreSQL.
+%% - Deves mostrar a reserva de um passageiro e a atualizacao atomica dos lugares vagos.
+%% - Inclui ramos alternativos para boleia inexistente, boleia cheia ou reserva duplicada.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Consultar boleias disponiveis]
+        A2[Selecionar boleia]
+        A3[Confirmar reserva]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia pedido de reserva]
+        B2[API Flask encaminha para SSLogisticaFacade]
+        B3[Informar boleia inexistente]
+        B4[Informar ausencia de vagas]
+        B5[Informar reserva ja existente]
+        B6[Apresentar reserva confirmada]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar LogisticaDAO]
+        C2[Obter boleia]
+        C3{Boleia existe?}
+        C4{Jogador ja esta<br/>na lista de passageiros?}
+        C5{Existem lugares vagos?}
+        C6[Adicionar passageiro]
+        C7[Decrementar vagas de forma atomica]
+        C8[Persistir boleia]
+        C9[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4
+    C4 -- Sim --> B5 --> End
+    C4 -- Nao --> C5
+    C5 -- Nao --> B4 --> End
+    C5 -- Sim --> C6 --> C7 --> C8 --> C9 --> B6 --> End

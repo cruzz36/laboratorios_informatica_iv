@@ -1,0 +1,42 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Registar Presencas em Treino".
+%% Restricoes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO, Treino e PostgreSQL.
+%% - Deves mostrar a atualizacao do mapa de presencas de um Treino.
+%% - Inclui um ramo alternativo para treino inexistente ou cancelado.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Treinador
+    participant UI as "App Vue.js<br/>Treino em curso"
+    participant API as "API Flask<br/>/treinos/{id}/presencas"
+    participant Facade as "SSEventosFacade"
+    participant DAO as "EventoDAO"
+    participant Treino as "Treino"
+    participant DB as "PostgreSQL"
+
+    Treinador->>UI: Abre a lista de chamada do treino
+    UI->>API: PUT /treinos/{id}/presencas
+    API->>Facade: registarPresenca(treinoId, marcacoes)
+    Facade->>DAO: obter treino por id
+    DAO->>DB: SELECT Evento WHERE id = treinoId
+    DB-->>DAO: treino
+    DAO-->>Facade: Treino
+
+    alt treino inexistente ou cancelado
+        Facade-->>API: registo impossivel
+        API-->>UI: 404/409 erro
+        UI-->>Treinador: informa impossibilidade
+    else treino valido
+        loop por cada jogador marcado
+            Facade->>Treino: addPresenca(jogadorId, Presenca)
+        end
+        Facade->>DAO: atualizar treino
+        DAO->>DB: UPDATE Evento/Treino
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: treino atualizado
+        Facade-->>API: presencas guardadas
+        API-->>UI: 200 OK
+        UI-->>Treinador: apresenta confirmacao
+    end

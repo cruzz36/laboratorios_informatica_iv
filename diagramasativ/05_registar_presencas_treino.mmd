@@ -1,0 +1,36 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Registar Presencas em Treino".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO, Treino e PostgreSQL.
+%% - Deves mostrar a atualizacao do mapa de presencas.
+%% - Inclui um ramo alternativo para treino inexistente ou cancelado.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar treino]
+        A2[Marcar presencas e notas]
+        A3[Confirmar registo]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia treino e presencas]
+        B2[API Flask encaminha para SSEventosFacade]
+        B3[Informar treino invalido]
+        B4[Apresentar confirmacao]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter treino]
+        C3{Treino existe<br/>e nao esta cancelado?}
+        C4[Atualizar mapa de presencas]
+        C5[Persistir treino]
+        C6[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> B4 --> End

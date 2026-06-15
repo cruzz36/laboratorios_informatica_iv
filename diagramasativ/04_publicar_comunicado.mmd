@@ -1,0 +1,33 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Publicar Comunicado".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, ComunicadosDAO e PostgreSQL.
+%% - Inclui um ramo alternativo para titulo vazio.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder a area de comunicados]
+        A2[Redigir titulo e corpo]
+        A3[Confirmar publicacao]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia dados do comunicado]
+        B2[API Flask encaminha para SSEventosFacade]
+        B3[Solicitar titulo valido]
+        B4[Destacar comunicado na pagina inicial]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1{Titulo preenchido?}
+        C2[Criar entidade Comunicado]
+        C3[Persistir em ComunicadosDAO]
+        C4[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1
+    C1 -- Nao --> B3 --> A2
+    C1 -- Sim --> C2 --> C3 --> C4 --> B4 --> End

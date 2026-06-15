@@ -1,0 +1,52 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Efetuar Convocatoria".
+%% Restricoes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo, Convocatoria e PostgreSQL.
+%% - Deves mostrar a agregacao da Convocatoria ao Jogo e a adicao de convocados.
+%% - Inclui ramos alternativos para lista vazia e jogo invalido.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Treinador
+    participant UI as "App Vue.js<br/>Gestao de Convocatorias"
+    participant API as "API Flask<br/>/operacoes/convocatorias"
+    participant Facade as "SSOperacoesFacade"
+    participant DAO as "EventoDAO"
+    participant Jogo as "Jogo"
+    participant Convocatoria as "Convocatoria"
+    participant DB as "PostgreSQL"
+
+    Treinador->>UI: Seleciona o jogo e a lista de convocados
+    UI->>API: POST /operacoes/convocatorias
+    API->>Facade: efetuarConvocatoria(jogoId, atletas)
+
+    alt lista de atletas vazia
+        Facade-->>API: operacao invalida
+        API-->>UI: 400 Bad Request
+        UI-->>Treinador: solicita selecao de atletas
+    else lista valida
+        Facade->>DAO: obter jogo por id
+        DAO->>DB: SELECT Evento WHERE id = jogoId
+        DB-->>DAO: jogo
+        DAO-->>Facade: Jogo
+
+        alt jogo inexistente ou cancelado
+            Facade-->>API: jogo invalido
+            API-->>UI: 404/409 erro
+            UI-->>Treinador: informa impossibilidade
+        else jogo valido
+            Facade->>Convocatoria: criar convocatoria
+            loop por cada atleta selecionado
+                Facade->>Convocatoria: adicionarConvocado(atleta)
+            end
+            Facade->>Jogo: associar convocatoria
+            Facade->>DAO: atualizar jogo
+            DAO->>DB: UPDATE Jogo + Convocatoria
+            DB-->>DAO: confirmacao de persistencia
+            DAO-->>Facade: jogo atualizado
+            Facade-->>API: convocatoria publicada
+            API-->>UI: 201 Created
+            UI-->>Treinador: confirma a publicacao
+        end
+    end

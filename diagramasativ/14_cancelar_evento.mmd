@@ -1,0 +1,36 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Cancelar Evento".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal pode ser Treinador ou Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO e PostgreSQL.
+%% - Deves mostrar a mudanca de estado do evento para cancelado.
+%% - Inclui um ramo alternativo para evento inexistente ou ja cancelado.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar evento]
+        A2[Confirmar cancelamento]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia pedido de cancelamento]
+        B2[API Flask encaminha para SSEventosFacade]
+        B3[Informar evento invalido]
+        B4[Notificar jogadores afetados]
+        B5[Apresentar evento cancelado]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter evento]
+        C3{Evento existe e esta ativo?}
+        C4[Alterar estado para cancelado]
+        C5[Persistir evento]
+        C6[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> B4 --> B5 --> End

@@ -1,0 +1,46 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de componentes para os subsistemas de eventos/comunicacao e operacoes desportivas.
+%% Deves seguir as restricoes seguintes:
+%% - Deves representar os endpoints da API Flask para eventos, comunicados e operacoes desportivas.
+%% - O subsistema de eventos deve expor ISSEventos e ser implementado por SSEventosFacade.
+%% - O subsistema de operacoes deve expor ISSOperacoes e ser implementado por SSOperacoesFacade.
+%% - SSEventosFacade e SSOperacoesFacade devem partilhar o EventoDAO.
+%% - Deves explicitar tambem o ComunicadosDAO e os principais componentes de dominio: Evento, Treino, Jogo, Convocatoria, Resposta e Comunicado.
+flowchart LR
+    subgraph API["API Flask - Eventos e Operacoes"]
+        EventosRoutes["<<component>><br/>/eventos"]
+        ComunicadosRoutes["<<component>><br/>/comunicados"]
+        OperacoesRoutes["<<component>><br/>/operacoes"]
+    end
+
+    ISSEventos["<<interface>><br/>ISSEventos"]
+    ISSOperacoes["<<interface>><br/>ISSOperacoes"]
+    SSEventos["<<component>><br/>SSEventosFacade"]
+    SSOperacoes["<<component>><br/>SSOperacoesFacade"]
+
+    DominioEventos["<<component>><br/>Dominio Evento<br/>Evento / Treino / Jogo / Presenca"]
+    DominioOperacoes["<<component>><br/>Dominio Operacoes<br/>Convocatoria / Resposta"]
+    DominioComunicados["<<component>><br/>Dominio Comunicado"]
+
+    EventoDAO["<<component>><br/>EventoDAO"]
+    ComunicadosDAO["<<component>><br/>ComunicadosDAO"]
+    DB[("<<database>><br/>PostgreSQL")]
+
+    EventosRoutes --> ISSEventos
+    ComunicadosRoutes --> ISSEventos
+    OperacoesRoutes --> ISSOperacoes
+
+    ISSEventos --> SSEventos
+    ISSOperacoes --> SSOperacoes
+
+    SSEventos --> DominioEventos
+    SSEventos --> DominioComunicados
+    SSOperacoes --> DominioEventos
+    SSOperacoes --> DominioOperacoes
+
+    SSEventos --> EventoDAO
+    SSEventos --> ComunicadosDAO
+    SSOperacoes --> EventoDAO
+
+    EventoDAO --> DB
+    ComunicadosDAO --> DB

@@ -1,0 +1,25 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de componentes para o subsistema de gestao de utilizadores.
+%% Deves seguir as restricoes seguintes:
+%% - Deves representar os endpoints de autenticacao e gestao de utilizadores da API Flask.
+%% - O subsistema deve expor o interface ISSGestao e ser implementado por SSGestaoFacade.
+%% - A persistencia deve ser feita atraves de UtilizadorDAO sobre PostgreSQL.
+%% - Deves representar o dominio central Utilizador e as especializacoes Jogador, Treinador e Presidente como componente de dominio.
+flowchart LR
+    subgraph API["API Flask - Gestao de Utilizadores"]
+        AuthRoutes["<<component>><br/>/auth"]
+        GestaoRoutes["<<component>><br/>/gestao/utilizadores"]
+    end
+
+    ISSGestao["<<interface>><br/>ISSGestao"]
+    SSGestao["<<component>><br/>SSGestaoFacade"]
+    Dominio["<<component>><br/>Dominio Utilizador<br/>Utilizador / Jogador / Treinador / Presidente"]
+    UtilizadorDAO["<<component>><br/>UtilizadorDAO"]
+    DB[("<<database>><br/>PostgreSQL")]
+
+    AuthRoutes --> ISSGestao
+    GestaoRoutes --> ISSGestao
+    ISSGestao --> SSGestao
+    SSGestao --> Dominio
+    SSGestao --> UtilizadorDAO
+    UtilizadorDAO --> DB

@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Efetuar Convocatoria".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo, Convocatoria e PostgreSQL.
+%% - Deves mostrar a agregacao da Convocatoria ao Jogo e a adicao de convocados.
+%% - Inclui ramos alternativos para lista vazia e jogo invalido.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar jogo]
+        A2[Escolher jogadores convocados]
+        A3[Confirmar convocatoria]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia jogo e lista de atletas]
+        B2[API Flask encaminha para SSOperacoesFacade]
+        B3[Informar jogo invalido]
+        B4[Informar lista vazia]
+        B5[Apresentar convocatoria criada]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter jogo]
+        C3{Jogo valido?}
+        C4{Lista de convocados<br/>esta vazia?}
+        C5[Criar Convocatoria]
+        C6[Associar Convocatoria ao Jogo]
+        C7[Persistir jogo atualizado]
+        C8[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4
+    C4 -- Sim --> B4 --> A2
+    C4 -- Nao --> C5 --> C6 --> C7 --> C8 --> B5 --> End

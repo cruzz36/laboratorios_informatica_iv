@@ -1,0 +1,37 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Cancelar Reserva de Boleia".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Boleia e PostgreSQL.
+%% - Deves mostrar a validacao do prazo limite e a remocao do passageiro.
+%% - Inclui um ramo alternativo para limite temporal excedido.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar reserva ativa]
+        A2[Confirmar cancelamento]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia pedido de cancelamento]
+        B2[API Flask encaminha para SSLogisticaFacade]
+        B3[Informar prazo excedido]
+        B4[Apresentar cancelamento concluido]
+        B5[Notificar proprietario da viatura]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar LogisticaDAO]
+        C2[Obter boleia]
+        C3{Cancelamento dentro<br/>do prazo permitido?}
+        C4[Remover passageiro]
+        C5[Incrementar vaga disponivel]
+        C6[Persistir boleia]
+        C7[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> C7 --> B5 --> B4 --> End

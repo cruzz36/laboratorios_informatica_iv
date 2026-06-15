@@ -1,0 +1,37 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Inativar Utilizador".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSGestaoFacade, UtilizadorDAO e PostgreSQL.
+%% - Deves mostrar a inativacao logica do utilizador, preservando o historico.
+%% - Inclui um ramo alternativo para utilizador inexistente.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Procurar utilizador]
+        A2[Selecionar perfil]
+        A3[Confirmar inativacao]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia pedido de inativacao]
+        B2[API Flask encaminha para SSGestaoFacade]
+        B3[Informar utilizador inexistente]
+        B4[Apresentar conta inativada]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar UtilizadorDAO]
+        C2[Obter utilizador]
+        C3{Utilizador existe?}
+        C4[Marcar utilizador como inativo]
+        C5[Persistir alteracao]
+        C6[Guardar em PostgreSQL]
+        C7[Bloquear logins futuros]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5 --> C6 --> C7 --> B4 --> End

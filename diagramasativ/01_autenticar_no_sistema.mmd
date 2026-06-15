@@ -1,0 +1,37 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Autenticar no Sistema".
+%% Deves seguir as restricoes seguintes:
+%% - O fluxo deve refletir a arquitetura de 3 camadas ja definida para "O Caderno do Quim".
+%% - O diagrama deve destacar as acoes do utilizador e as validacoes feitas pelo sistema.
+%% - O backend deve recorrer a SSGestaoFacade e UtilizadorDAO.
+%% - Inclui um ramo alternativo para credenciais invalidas ou conta inativa.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder ao ecra de login]
+        A2[Introduzir contacto e password]
+        A3[Submeter credenciais]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia pedido de autenticacao]
+        B2[API Flask encaminha para SSGestaoFacade]
+        B3[Apresentar erro de autenticacao]
+        B4[Permitir acesso a pagina inicial]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar UtilizadorDAO]
+        C2[Recuperar utilizador em PostgreSQL]
+        C3{Utilizador existe<br/>e esta ativo?}
+        C4[Validar password]
+        C5{Password valida?}
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5
+    C5 -- Nao --> B3
+    C5 -- Sim --> B4 --> End

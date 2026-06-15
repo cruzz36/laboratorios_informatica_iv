@@ -1,0 +1,26 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de componentes para o subsistema de logistica de transportes.
+%% Deves seguir as restricoes seguintes:
+%% - Deves representar os endpoints da API Flask para consulta, oferta, reserva e cancelamento de boleias.
+%% - O subsistema deve expor ISSLogistica e ser implementado por SSLogisticaFacade.
+%% - A persistencia deve ser centralizada em LogisticaDAO.
+%% - Deves explicitar os principais componentes de dominio: Viatura e Boleia.
+%% - O armazenamento final deve ser PostgreSQL.
+flowchart LR
+    subgraph API["API Flask - Logistica"]
+        LogisticaRoutes["<<component>><br/>/logistica"]
+    end
+
+    ISSLogistica["<<interface>><br/>ISSLogistica"]
+    SSLogistica["<<component>><br/>SSLogisticaFacade"]
+    DominioViatura["<<component>><br/>Dominio Viatura"]
+    DominioBoleia["<<component>><br/>Dominio Boleia"]
+    LogisticaDAO["<<component>><br/>LogisticaDAO"]
+    DB[("<<database>><br/>PostgreSQL")]
+
+    LogisticaRoutes --> ISSLogistica
+    ISSLogistica --> SSLogistica
+    SSLogistica --> DominioViatura
+    SSLogistica --> DominioBoleia
+    SSLogistica --> LogisticaDAO
+    LogisticaDAO --> DB

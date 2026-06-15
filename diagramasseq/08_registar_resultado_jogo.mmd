@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Registar Resultado do Jogo".
+%% Restricoes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo e PostgreSQL.
+%% - Deves mostrar a atualizacao do resultado do Jogo e a sua persistencia.
+%% - Inclui um ramo alternativo para jogo inexistente.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Treinador
+    participant UI as "App Vue.js<br/>Resultado do Jogo"
+    participant API as "API Flask<br/>/operacoes/jogos/{id}/resultado"
+    participant Facade as "SSOperacoesFacade"
+    participant DAO as "EventoDAO"
+    participant Jogo as "Jogo"
+    participant DB as "PostgreSQL"
+
+    Treinador->>UI: Introduz golos marcados e sofridos
+    UI->>API: PUT /operacoes/jogos/{id}/resultado
+    API->>Facade: registarResultado(jogoId, favor, contra)
+    Facade->>DAO: obter jogo por id
+    DAO->>DB: SELECT Evento/Jogo
+    DB-->>DAO: jogo
+    DAO-->>Facade: Jogo
+
+    alt jogo inexistente
+        Facade-->>API: jogo nao encontrado
+        API-->>UI: 404 Not Found
+        UI-->>Treinador: informa erro
+    else jogo valido
+        Facade->>Jogo: setResultado(favor, contra)
+        Note over Facade,Jogo: Atualizacao do placar e dos indicadores do jogo
+        Facade->>DAO: atualizar jogo
+        DAO->>DB: UPDATE Jogo
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: jogo atualizado
+        Facade-->>API: resultado registado
+        API-->>UI: 200 OK
+        UI-->>Treinador: confirma a gravacao
+    end

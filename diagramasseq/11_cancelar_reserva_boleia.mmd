@@ -1,0 +1,40 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Cancelar Reserva de Boleia".
+%% Restricoes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Boleia e PostgreSQL.
+%% - Deves mostrar a validacao do prazo limite e a remocao do passageiro.
+%% - Inclui um ramo alternativo para limite temporal excedido.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Jogador
+    participant UI as "App Vue.js<br/>Reserva Ativa"
+    participant API as "API Flask<br/>/logistica/boleias/{id}/reservas/{jogadorId}"
+    participant Facade as "SSLogisticaFacade"
+    participant DAO as "LogisticaDAO"
+    participant Boleia as "Boleia"
+    participant DB as "PostgreSQL"
+
+    Jogador->>UI: Solicita cancelamento da reserva
+    UI->>API: DELETE /logistica/boleias/{id}/reservas/{jogadorId}
+    API->>Facade: cancelarReserva(boleiaId, jogadorId)
+    Facade->>DAO: obter boleia por id
+    DAO->>DB: SELECT Boleia
+    DB-->>DAO: boleia
+    DAO-->>Facade: Boleia
+
+    alt prazo de cancelamento expirado
+        Facade-->>API: cancelamento recusado
+        API-->>UI: 409 Conflict
+        UI-->>Jogador: informa limite temporal excedido
+    else cancelamento permitido
+        Facade->>Boleia: removerPassageiro(jogadorId)
+        Facade->>DAO: atualizar boleia
+        DAO->>DB: UPDATE Boleia (lugares_vagos, passageiros)
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: boleia atualizada
+        Facade-->>API: cancelamento concluido
+        API-->>UI: 200 OK
+        UI-->>Jogador: confirma o cancelamento
+    end

@@ -1,0 +1,40 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Criar Evento".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal pode ser Treinador ou Presidente; usa Treinador no cenario principal.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO e PostgreSQL.
+%% - O diagrama deve mostrar a validacao de conflitos de horario/local.
+%% - Deves representar a criacao de um Evento do tipo Treino ou Jogo.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder ao agendamento]
+        A2[Escolher tipo de evento]
+        A3[Inserir data, hora e local]
+        A4[Confirmar criacao]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia dados do evento]
+        B2[API Flask encaminha para SSEventosFacade]
+        B3[Apresentar erro de validacao]
+        B4[Informar conflito de agenda]
+        B5[Atualizar calendario]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1{Dados do evento validos?}
+        C2[Consultar EventoDAO]
+        C3{Existe conflito<br/>de horario ou local?}
+        C4[Criar entidade Treino ou Jogo]
+        C5[Persistir evento]
+        C6[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> A4 --> B1 --> B2 --> C1
+    C1 -- Nao --> B3 --> A3
+    C1 -- Sim --> C2 --> C3
+    C3 -- Sim --> B4 --> A3
+    C3 -- Nao --> C4 --> C5 --> C6 --> B5 --> End

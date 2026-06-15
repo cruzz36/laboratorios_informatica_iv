@@ -1,0 +1,33 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Publicar Comunicado".
+%% Restricoes:
+%% - O ator principal e o Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, ComunicadosDAO e PostgreSQL.
+%% - Inclui um ramo alternativo para titulo vazio.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Presidente
+    participant UI as "App Vue.js<br/>Comunicados"
+    participant API as "API Flask<br/>/comunicados"
+    participant Facade as "SSEventosFacade"
+    participant DAO as "ComunicadosDAO"
+    participant DB as "PostgreSQL"
+
+    Presidente->>UI: Redige titulo e corpo do comunicado
+    UI->>API: POST /comunicados
+    API->>Facade: publicarComunicado(dados)
+
+    alt titulo vazio
+        Facade-->>API: validacao falhou
+        API-->>UI: 400 Bad Request
+        UI-->>Presidente: solicita titulo valido
+    else dados validos
+        Facade->>DAO: guardar comunicado
+        DAO->>DB: INSERT Comunicado
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: comunicado persistido
+        Facade-->>API: publicacao concluida
+        API-->>UI: 201 Created
+        UI-->>Presidente: confirma a publicacao
+    end

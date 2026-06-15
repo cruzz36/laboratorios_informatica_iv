@@ -1,0 +1,47 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Reservar Lugar em Viatura".
+%% Restricoes:
+%% - O ator principal e o Jogador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Boleia e PostgreSQL.
+%% - Deves mostrar a reserva de um passageiro e a atualizacao atomica dos lugares vagos.
+%% - Inclui ramos alternativos para boleia inexistente e viatura cheia.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Jogador
+    participant UI as "App Vue.js<br/>Reserva de Boleia"
+    participant API as "API Flask<br/>/logistica/boleias/{id}/reservas"
+    participant Facade as "SSLogisticaFacade"
+    participant DAO as "LogisticaDAO"
+    participant Boleia as "Boleia"
+    participant DB as "PostgreSQL"
+
+    Jogador->>UI: Seleciona boleia para o jogo
+    UI->>API: POST /logistica/boleias/{id}/reservas
+    API->>Facade: reservarLugar(boleiaId, jogadorId)
+    Facade->>DAO: obter boleia por id
+    DAO->>DB: SELECT Boleia
+    DB-->>DAO: boleia
+    DAO-->>Facade: Boleia
+
+    alt boleia inexistente
+        Facade-->>API: reserva recusada
+        API-->>UI: 404 Not Found
+        UI-->>Jogador: informa erro
+    else boleia encontrada
+        alt nao ha vagas
+            Facade-->>API: lotacao esgotada
+            API-->>UI: 409 Conflict
+            UI-->>Jogador: informa viatura cheia
+        else ha vagas
+            Note over DAO,DB: Operacao efetuada de forma atomica
+            Facade->>Boleia: adicionarPassageiro(jogadorId)
+            Facade->>DAO: atualizar boleia
+            DAO->>DB: UPDATE Boleia (lugares_vagos, passageiros)
+            DB-->>DAO: confirmacao de persistencia
+            DAO-->>Facade: boleia atualizada
+            Facade-->>API: reserva concluida
+            API-->>UI: 200 OK
+            UI-->>Jogador: confirma o lugar reservado
+        end
+    end

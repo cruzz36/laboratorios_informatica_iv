@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Registar Resultado do Jogo".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Treinador.
+%% - O fluxo deve passar por Vue.js, API Flask, SSOperacoesFacade, EventoDAO, Jogo e PostgreSQL.
+%% - Deves mostrar a atualizacao do resultado e a sua persistencia.
+%% - Inclui um ramo alternativo para jogo inexistente ou dados invalidos.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Selecionar jogo terminado]
+        A2[Inserir golos marcados e sofridos]
+        A3[Confirmar resultado]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia resultado]
+        B2[API Flask encaminha para SSOperacoesFacade]
+        B3[Informar jogo invalido]
+        B4[Sinalizar valores incorretos]
+        B5[Apresentar resultado atualizado]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar EventoDAO]
+        C2[Obter jogo]
+        C3{Jogo existe?}
+        C4{Resultado valido?}
+        C5[Atualizar placar do jogo]
+        C6[Persistir jogo]
+        C7[Guardar em PostgreSQL]
+        C8[Atualizar historico desportivo]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4
+    C4 -- Nao --> B4 --> A2
+    C4 -- Sim --> C5 --> C6 --> C7 --> C8 --> B5 --> End

@@ -1,0 +1,39 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Registar Novo Jogador".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Presidente.
+%% - O fluxo deve passar por Vue.js, API Flask, SSGestaoFacade, UtilizadorDAO e PostgreSQL.
+%% - Deves considerar a criacao de uma entidade Jogador com dados base e contacto de emergencia.
+%% - Inclui ramos alternativos para dados obrigatorios em falta e duplicacao de registo.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder ao formulario de registo]
+        A2[Preencher dados do jogador]
+        A3[Confirmar registo]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia dados do formulario]
+        B2[API Flask encaminha para SSGestaoFacade]
+        B3[Sinalizar campos em falta]
+        B4[Informar duplicacao de registo]
+        B5[Apresentar confirmacao de sucesso]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1{Dados obrigatorios completos?}
+        C2[Consultar UtilizadorDAO]
+        C3{Ja existe jogador<br/>com os mesmos dados chave?}
+        C4[Criar entidade Jogador]
+        C5[Persistir novo utilizador]
+        C6[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1
+    C1 -- Nao --> B3 --> A2
+    C1 -- Sim --> C2 --> C3
+    C3 -- Sim --> B4 --> A2
+    C3 -- Nao --> C4 --> C5 --> C6 --> B5 --> End

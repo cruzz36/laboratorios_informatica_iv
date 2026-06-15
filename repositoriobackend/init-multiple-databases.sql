@@ -1,0 +1,1 @@
+CREATE DATABASE beiroes_test;

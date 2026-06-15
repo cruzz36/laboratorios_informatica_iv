@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de atividade para o caso de uso "Editar Lugares da Viatura".
+%% Deves seguir as restricoes seguintes:
+%% - O ator principal e o Proprietario.
+%% - O fluxo deve passar por Vue.js, API Flask, SSLogisticaFacade, LogisticaDAO, Viatura, Boleia e PostgreSQL.
+%% - Deves mostrar a validacao da nova capacidade face aos passageiros ja confirmados.
+%% - Inclui um ramo alternativo para capacidade insuficiente ou falta de permissao.
+flowchart TD
+    Start((Inicio))
+    End((Fim))
+
+    subgraph L1["Ator"]
+        A1[Aceder a oferta de boleia]
+        A2[Alterar numero de lugares]
+        A3[Confirmar alteracao]
+    end
+
+    subgraph L2["Aplicacao e API"]
+        B1[Vue.js envia nova capacidade]
+        B2[API Flask encaminha para SSLogisticaFacade]
+        B3[Informar falta de permissao ou boleia invalida]
+        B4[Informar capacidade insuficiente]
+        B5[Apresentar vagas atualizadas]
+    end
+
+    subgraph L3["Logica e Dados"]
+        C1[Consultar LogisticaDAO]
+        C2[Obter boleia e viatura]
+        C3{Boleia existe e pertence ao proprietario?}
+        C4[Contar passageiros confirmados]
+        C5{Nova capacidade suporta<br/>as reservas existentes?}
+        C6[Atualizar capacidade e vagas]
+        C7[Persistir alteracao]
+        C8[Guardar em PostgreSQL]
+    end
+
+    Start --> A1 --> A2 --> A3 --> B1 --> B2 --> C1 --> C2 --> C3
+    C3 -- Nao --> B3 --> End
+    C3 -- Sim --> C4 --> C5
+    C5 -- Nao --> B4 --> A2
+    C5 -- Sim --> C6 --> C7 --> C8 --> B5 --> End

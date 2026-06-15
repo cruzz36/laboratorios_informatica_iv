@@ -1,0 +1,41 @@
+%% Prompt sugerido ao LLM:
+%% Deves produzir um diagrama de sequencia em Mermaid para o caso de uso "Criar Evento".
+%% Restricoes:
+%% - O ator principal pode ser Treinador ou Presidente; usa Treinador para o cenario principal.
+%% - O fluxo deve passar por Vue.js, API Flask, SSEventosFacade, EventoDAO e PostgreSQL.
+%% - O diagrama deve mostrar a validacao de conflitos de horario/local antes da persistencia.
+%% - Deves representar a criacao de um Evento, que pode ser Treino ou Jogo.
+%% - Inclui um ramo alternativo para conflito de agenda.
+%% - O output deve ser apenas Mermaid compativel com mermaid.live.
+sequenceDiagram
+    autonumber
+    actor Treinador
+    participant UI as "App Vue.js<br/>Calendario"
+    participant API as "API Flask<br/>/eventos"
+    participant Facade as "SSEventosFacade"
+    participant DAO as "EventoDAO"
+    participant Evento as "Entidade Evento"
+    participant DB as "PostgreSQL"
+
+    Treinador->>UI: Define tipo, data/hora e local
+    UI->>API: POST /eventos
+    API->>Facade: criarEvento(dados)
+    Facade->>DAO: verificar conflitos de agenda
+    DAO->>DB: SELECT eventos no mesmo periodo/local
+    DB-->>DAO: eventos coincidentes
+
+    alt existe conflito
+        DAO-->>Facade: conflito encontrado
+        Facade-->>API: criacao recusada
+        API-->>UI: 409 Conflict
+        UI-->>Treinador: informa conflito de horario
+    else sem conflito
+        Facade->>Evento: instanciar Treino ou Jogo
+        Facade->>DAO: guardar evento
+        DAO->>DB: INSERT Evento
+        DB-->>DAO: confirmacao de persistencia
+        DAO-->>Facade: evento persistido
+        Facade-->>API: evento criado
+        API-->>UI: 201 Created
+        UI-->>Treinador: atualiza o calendario
+    end
